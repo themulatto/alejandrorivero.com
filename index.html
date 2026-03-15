@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alejandro Rivero — Personas, Tecnología y Propósito</title>
+<link rel="icon" type="image/x-icon" href="favicon.ico">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --negro:#080810;--blanco:#f0eef8;--lila:#9b7fd4;--lila-claro:#c4a8f0;
+  --violeta:#6b4fa0;--purpura:#4a2880;--purpura-deep:#2e1060;
+  --gris:#1a1828;--gris-medio:#2c2848;
+  --serif:'Cormorant Garamond',Georgia,serif;--mono:'DM Mono',monospace;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--negro);color:var(--blanco);font-family:var(--serif);font-size:18px;line-height:1.7;overflow-x:hidden;}
+
+/* CURSOR */
+#cursor{width:10px;height:10px;background:var(--lila-claro);border-radius:50%;position:fixed;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:transform .15s,background .2s;box-shadow:0 0 8px var(--lila-claro);opacity:0;}
+#cursor-ring{width:40px;height:40px;border:1px solid rgba(196,168,240,.35);border-radius:50%;position:fixed;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:width .3s,height .3s,border-color .2s;opacity:0;}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:200;padding:1.4rem 5rem;display:flex;justify-content:space-between;align-items:center;transition:background .4s;}
+nav.scrolled{background:rgba(8,8,16,.92);backdrop-filter:blur(12px);border-bottom:1px solid rgba(155,127,212,.12);}
+.nav-logo{font-family:var(--mono);font-size:.7rem;letter-spacing:.35em;color:var(--lila-claro);text-transform:uppercase;}
+.nav-links{display:flex;gap:2.5rem;list-style:none;}
+.nav-links a{font-family:var(--mono);font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;color:rgba(240,238,248,.55);text-decoration:none;transition:color .2s;}
+.nav-links a:hover{color:var(--lila-claro);}
+
+/* HERO */
+#hero{height:100vh;position:relative;display:flex;align-items:center;overflow:hidden;}
+.hero-photo-real{position:absolute;right:0;top:0;bottom:0;width:48%;overflow:hidden;mask-image:linear-gradient(to left,rgba(0,0,0,.95) 50%,transparent 100%);-webkit-mask-image:linear-gradient(to left,rgba(0,0,0,.95) 50%,transparent 100%);}
+.hero-photo-real img{width:100%;height:100%;object-fit:cover;object-position:top center;filter:contrast(1.08) saturate(.9);}
+.hero-photo-real::after{content:'';position:absolute;inset:0;background:linear-gradient(to right,var(--negro) 0%,transparent 40%);}
+.hero-gradient{position:absolute;inset:0;background:radial-gradient(ellipse 60% 80% at 20% 50%,rgba(107,79,160,.25) 0%,transparent 70%),linear-gradient(to right,var(--negro) 0%,rgba(8,8,16,.3) 50%,transparent 100%);pointer-events:none;}
+.hero-content{position:relative;z-index:10;padding:0 5rem;max-width:680px;}
+.hero-eyebrow{font-family:var(--mono);font-size:.65rem;letter-spacing:.45em;color:var(--lila-claro);text-transform:uppercase;margin-bottom:2rem;display:flex;align-items:center;gap:1rem;opacity:0;animation:fadeUp .9s .3s forwards;}
+.hero-eyebrow::before{content:'';display:inline-block;width:40px;height:1px;background:var(--lila);}
+.hero-name{font-family:var(--serif);font-size:clamp(4rem,7vw,7.5rem);font-weight:700;line-height:.9;letter-spacing:-.02em;margin-bottom:1.8rem;opacity:0;animation:fadeUp .9s .5s forwards;}
+.hero-name .first{display:block;color:var(--blanco);}
+.hero-name .last{display:block;font-style:italic;color:var(--lila-claro);font-weight:300;}
+.hero-claim{font-size:1.35rem;font-style:italic;font-weight:300;color:rgba(240,238,248,.7);line-height:1.6;margin-bottom:3rem;max-width:480px;opacity:0;animation:fadeUp .9s .7s forwards;}
+.hero-ctas{display:flex;gap:1.2rem;flex-wrap:wrap;opacity:0;animation:fadeUp .9s .9s forwards;}
+.btn-primary{background:var(--lila);color:var(--negro);padding:1rem 2.5rem;font-family:var(--mono);font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;text-decoration:none;font-weight:500;transition:background .25s,transform .25s,box-shadow .25s;}
+.btn-primary:hover{background:var(--lila-claro);transform:translateY(-3px);box-shadow:0 12px 40px rgba(155,127,212,.4);}
+.btn-ghost{border:1px solid rgba(196,168,240,.35);color:var(--lila-claro);padding:1rem 2.5rem;font-family:var(--mono);font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;text-decoration:none;transition:border-color .25s,background .25s,transform .25s;}
+.btn-ghost:hover{border-color:var(--lila-claro);background:rgba(155,127,212,.1);transform:translateY(-3px);}
+.hero-scroll-hint{position:absolute;bottom:3rem;left:5rem;font-family:var(--mono);font-size:.58rem;letter-spacing:.3em;color:rgba(240,238,248,.25);text-transform:uppercase;display:flex;align-items:center;gap:1rem;animation:fadeUp 1s 1.5s both;}
+.scroll-line{width:50px;height:1px;background:linear-gradient(to right,rgba(155,127,212,.6),transparent);}
+
+/* TAG BAND */
+.tag-band{background:var(--gris);border-top:1px solid rgba(155,127,212,.15);border-bottom:1px solid rgba(155,127,212,.15);padding:1.1rem 0;overflow:hidden;}
+.tag-band-track{display:flex;animation:slideLeft 30s linear infinite;white-space:nowrap;}
+.tag-band-item{font-family:var(--mono);font-size:.62rem;letter-spacing:.25em;text-transform:uppercase;color:rgba(240,238,248,.3);padding:0 2.5rem;flex-shrink:0;}
+.tag-band-item.accent{color:var(--lila);}
+.tag-band-sep{color:rgba(155,127,212,.4);padding:0 1rem;flex-shrink:0;}
+
+/* IDENTIDAD */
+#identidad{padding:9rem 5rem;display:grid;grid-template-columns:5fr 4fr;gap:7rem;align-items:center;}
+.section-eyebrow{font-family:var(--mono);font-size:.62rem;letter-spacing:.4em;color:var(--lila);text-transform:uppercase;margin-bottom:2rem;display:flex;align-items:center;gap:1rem;}
+.section-eyebrow::before{content:'';display:inline-block;width:30px;height:1px;background:var(--lila);}
+.id-title{font-family:var(--serif);font-size:clamp(2.5rem,4vw,4rem);font-weight:600;line-height:1.1;margin-bottom:2rem;}
+.id-title em{font-style:italic;color:var(--lila-claro);font-weight:300;}
+.id-p{font-size:1.2rem;font-weight:300;color:rgba(240,238,248,.72);line-height:1.85;margin-bottom:1.4rem;}
+.id-p strong{color:var(--blanco);font-weight:600;}
+.foto-marco{position:relative;aspect-ratio:3/4;overflow:hidden;}
+.foto-marco::before{content:'';position:absolute;inset:-2px;background:linear-gradient(135deg,var(--lila),var(--purpura),var(--lila-claro));z-index:0;}
+.foto-marco-inner{position:absolute;inset:3px;z-index:1;overflow:hidden;background:var(--gris-medio);}
+.foto-marco-inner img{width:100%;height:100%;object-fit:cover;object-position:center;transition:transform .6s ease;}
+.foto-marco:hover .foto-marco-inner img{transform:scale(1.04);}
+.foto-tag{position:absolute;bottom:-1.5rem;left:-1.5rem;background:var(--violeta);padding:1rem 1.5rem;z-index:5;box-shadow:0 20px 60px rgba(0,0,0,.5);}
+.foto-tag-num{font-family:var(--serif);font-size:2.5rem;font-weight:700;color:var(--lila-claro);line-height:1;}
+.foto-tag-label{font-family:var(--mono);font-size:.55rem;letter-spacing:.2em;color:rgba(240,238,248,.5);text-transform:uppercase;}
+.raices-grid{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:2.5rem;}
+.raiz-chip{padding:.45rem 1rem;border:1px solid rgba(155,127,212,.3);font-family:var(--mono);font-size:.6rem;letter-spacing:.18em;text-transform:uppercase;color:rgba(240,238,248,.55);transition:all .25s;}
+.raiz-chip:hover{border-color:var(--lila);color:var(--lila-claro);}
+.raiz-chip.destacado{border-color:rgba(196,168,240,.5);color:var(--lila-claro);}
+
+/* SERVICIOS */
+#servicios{background:var(--gris);padding:9rem 5rem;position:relative;overflow:hidden;}
+#servicios::before{content:'SERVICIOS';position:absolute;top:3rem;right:-2rem;font-family:var(--serif);font-size:12rem;font-weight:700;font-style:italic;color:transparent;-webkit-text-stroke:1px rgba(155,127,212,.07);pointer-events:none;}
+.servicios-top{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:5rem;}
+.servicios-titulo{font-family:var(--serif);font-size:clamp(2.5rem,4vw,4rem);font-weight:600;line-height:1.05;}
+.servicios-titulo em{font-style:italic;color:var(--lila-claro);font-weight:300;}
+.servicios-claim{font-family:var(--mono);font-size:.65rem;letter-spacing:.2em;color:rgba(240,238,248,.35);text-transform:uppercase;max-width:260px;text-align:right;line-height:1.9;}
+.servicios-grid{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid rgba(155,127,212,.12);}
+.servicio{padding:3rem 2.5rem;border-right:1px solid rgba(155,127,212,.12);border-bottom:1px solid rgba(155,127,212,.12);transition:background .35s;position:relative;overflow:hidden;}
+.servicio::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:linear-gradient(to right,var(--lila),var(--lila-claro));transform:scaleX(0);transform-origin:left;transition:transform .35s;}
+.servicio:hover{background:rgba(155,127,212,.06);}
+.servicio:hover::after{transform:scaleX(1);}
+.servicio:nth-child(3n){border-right:none;}
+.srv-num{display:flex;align-items:center;gap:.8rem;font-family:var(--mono);font-size:.55rem;letter-spacing:.3em;color:rgba(196,168,240,.45);margin-bottom:1.2rem;}
+.srv-num::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--lila);box-shadow:0 0 8px var(--lila);transition:box-shadow .4s,background .4s,transform .4s;flex-shrink:0;}
+.servicio:hover .srv-num::before{background:var(--lila-claro);box-shadow:0 0 16px var(--lila-claro),0 0 32px rgba(196,168,240,.4);transform:scale(1.4);animation:pulse-dot 1.2s ease-in-out infinite;}
+@keyframes pulse-dot{0%,100%{box-shadow:0 0 16px var(--lila-claro),0 0 32px rgba(196,168,240,.4);}50%{box-shadow:0 0 24px var(--lila-claro),0 0 48px rgba(196,168,240,.6);}}
+.srv-title{font-family:var(--serif);font-size:1.25rem;font-weight:600;line-height:1.2;margin-bottom:.7rem;}
+.srv-desc{font-size:.88rem;color:rgba(240,238,248,.58);line-height:1.7;}
+.srv-tags{margin-top:1.2rem;display:flex;flex-wrap:wrap;gap:.35rem;}
+.srv-tag{font-family:var(--mono);font-size:.5rem;letter-spacing:.1em;text-transform:uppercase;color:var(--lila-claro);border:1px solid rgba(155,127,212,.25);padding:.18rem .5rem;}
+
+/* FOTO BANDA */
+.foto-banda{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:12px;background:var(--negro);}
+.foto-slot{position:relative;overflow:hidden;aspect-ratio:4/3;background:var(--gris-medio);}
+.foto-slot img{width:100%;height:100%;object-fit:cover;object-position:center;filter:saturate(.85) contrast(1.05);transition:transform .6s ease,filter .4s;}
+.foto-slot:hover img{transform:scale(1.04);filter:saturate(1) contrast(1.02);}
+.foto-slot::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(46,16,96,.6) 0%,transparent 55%);pointer-events:none;}
+.foto-caption{position:absolute;bottom:1rem;left:1.2rem;font-family:var(--mono);font-size:.55rem;letter-spacing:.25em;color:rgba(240,238,248,.65);text-transform:uppercase;z-index:2;}
+
+/* TRAYECTORIA */
+#trayectoria{padding:9rem 5rem;}
+.tray-titulo{font-family:var(--serif);font-size:clamp(2.5rem,4vw,4rem);font-weight:600;line-height:1.1;margin-bottom:1rem;}
+.tray-titulo em{font-style:italic;color:var(--lila-claro);font-weight:300;}
+.tray-sub{font-size:1.15rem;font-style:italic;font-weight:300;color:rgba(240,238,248,.45);max-width:550px;margin-bottom:5rem;}
+.timeline{position:relative;padding-left:3.5rem;}
+.timeline::before{content:'';position:absolute;left:0;top:8px;bottom:0;width:1px;background:linear-gradient(to bottom,var(--lila),rgba(155,127,212,.1));}
+.tl-item{position:relative;padding-bottom:3.5rem;padding-left:2rem;}
+.tl-item::before{content:'';position:absolute;left:-3.5rem;top:8px;width:9px;height:9px;background:var(--lila);border-radius:50%;box-shadow:0 0 16px var(--lila),0 0 32px rgba(155,127,212,.3);}
+.tl-date{font-family:var(--mono);font-size:.62rem;letter-spacing:.25em;color:var(--lila-claro);text-transform:uppercase;margin-bottom:.4rem;}
+.tl-role{font-family:var(--serif);font-size:1.5rem;font-weight:600;margin-bottom:.25rem;line-height:1.2;}
+.tl-company{font-family:var(--mono);font-size:.65rem;color:rgba(240,238,248,.35);letter-spacing:.15em;margin-bottom:.8rem;}
+.tl-desc{font-size:1rem;color:rgba(240,238,248,.62);line-height:1.75;max-width:640px;}
+
+/* POESIA */
+#poesia{background:var(--purpura-deep);padding:4rem 5rem 3rem;position:relative;overflow:hidden;}
+.poesia-orb{position:absolute;border-radius:50%;filter:blur(120px);pointer-events:none;}
+.poesia-orb-1{width:600px;height:600px;background:rgba(107,79,160,.3);top:-200px;right:-150px;}
+.poesia-orb-2{width:400px;height:400px;background:rgba(74,40,128,.4);bottom:-100px;left:-100px;}
+.poesia-header{display:grid;grid-template-columns:1fr 1fr;gap:3rem;margin-bottom:2.5rem;position:relative;z-index:2;}
+.poesia-titulo{font-family:var(--serif);font-size:clamp(1.8rem,2.8vw,2.8rem);font-weight:600;line-height:1.2;white-space:nowrap;}
+.poesia-titulo em{font-style:italic;color:var(--lila-claro);font-weight:300;}
+.poesia-intro{font-size:1.15rem;font-style:italic;font-weight:300;color:rgba(240,238,248,.58);line-height:1.85;align-self:end;}
+.poemas-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;position:relative;z-index:2;}
+.poema{background:rgba(196,168,240,.07);border:1px solid rgba(196,168,240,.12);border-top:3px solid var(--lila);padding:1.2rem 1.3rem;transition:transform .25s,background .25s,box-shadow .25s;}
+.poema:nth-child(2){border-top-color:var(--lila-claro);}
+.poema:nth-child(3){border-top-color:var(--violeta);}
+.poema:nth-child(4){border-top-color:var(--lila-claro);}
+.poema:hover{transform:translateY(-4px);background:rgba(155,127,212,.12);box-shadow:0 10px 28px rgba(0,0,0,.25);}
+.poema-titulo{font-family:var(--mono);font-size:.5rem;letter-spacing:.28em;color:var(--lila-claro);text-transform:uppercase;margin-bottom:.65rem;opacity:.75;}
+.poema-verso{font-family:var(--serif);font-size:.9rem;font-style:italic;font-weight:300;line-height:1.65;color:rgba(240,238,248,.8);white-space:pre-line;}
+
+/* SOBRE MI */
+#sobre-mi{padding:9rem 5rem;display:grid;grid-template-columns:1fr 1fr;gap:7rem;align-items:center;}
+.sm-titulo{font-family:var(--serif);font-size:clamp(2.5rem,4vw,4rem);font-weight:600;line-height:1.1;margin-bottom:2rem;}
+.sm-titulo em{font-style:italic;color:var(--lila-claro);font-weight:300;}
+.sm-p{font-size:1.15rem;font-weight:300;color:rgba(240,238,248,.7);line-height:1.85;margin-bottom:1.2rem;}
+.sm-p strong{color:var(--blanco);font-weight:600;}
+.cred-group{margin-bottom:2.5rem;}
+.cred-label{font-family:var(--mono);font-size:.58rem;letter-spacing:.35em;color:var(--lila);text-transform:uppercase;margin-bottom:1rem;opacity:.85;}
+.cred-item{padding:.75rem 0;border-bottom:1px solid rgba(155,127,212,.1);font-size:.95rem;color:rgba(240,238,248,.65);display:flex;justify-content:space-between;align-items:center;gap:1rem;}
+.cred-item span{font-family:var(--mono);font-size:.58rem;color:rgba(240,238,248,.28);letter-spacing:.1em;flex-shrink:0;}
+.dna-row{margin-bottom:1.2rem;}
+.dna-meta{display:flex;justify-content:space-between;font-family:var(--mono);font-size:.58rem;letter-spacing:.15em;color:rgba(240,238,248,.4);text-transform:uppercase;margin-bottom:.45rem;}
+.dna-track{height:2px;background:rgba(240,238,248,.07);overflow:hidden;}
+.dna-fill{height:100%;background:linear-gradient(to right,var(--violeta),var(--lila-claro));transform-origin:left;}
+
+/* EMPRENDIMIENTOS */
+#emprendimientos{background:var(--negro);padding:9rem 5rem;border-top:1px solid rgba(155,127,212,.12);}
+.emp-titulo{font-family:var(--serif);font-size:clamp(2.5rem,4vw,4rem);font-weight:600;line-height:1.1;margin-bottom:1rem;}
+.emp-titulo em{font-style:italic;color:var(--lila-claro);font-weight:300;}
+.emp-sub{font-size:1.1rem;font-style:italic;font-weight:300;color:rgba(240,238,248,.45);max-width:540px;margin-bottom:4rem;}
+.emp-grid{display:grid;grid-template-columns:1fr 1fr;gap:2px;}
+.emp-card{background:var(--gris);border:1px solid rgba(155,127,212,.12);overflow:hidden;transition:border-color .3s;}
+.emp-card:hover{border-color:rgba(155,127,212,.4);}
+.emp-card-img{height:220px;overflow:hidden;position:relative;}
+.emp-card-img img{width:100%;height:100%;object-fit:cover;transition:transform .5s;}
+.emp-card:hover .emp-card-img img{transform:scale(1.04);}
+.emp-card-img::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,var(--gris) 0%,transparent 50%);}
+.emp-card-body{padding:2rem 2.5rem 2.5rem;}
+.emp-card-tag{font-family:var(--mono);font-size:.58rem;letter-spacing:.3em;color:var(--lila);text-transform:uppercase;margin-bottom:.8rem;}
+.emp-card-title{font-family:var(--serif);font-size:1.6rem;font-weight:600;line-height:1.2;margin-bottom:.5rem;}
+.emp-card-location{font-family:var(--mono);font-size:.62rem;letter-spacing:.15em;color:rgba(240,238,248,.35);text-transform:uppercase;margin-bottom:1.2rem;}
+.emp-card-desc{font-size:1rem;color:rgba(240,238,248,.62);line-height:1.75;margin-bottom:1.8rem;}
+.emp-card-link{display:inline-flex;align-items:center;gap:.6rem;font-family:var(--mono);font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;color:var(--lila-claro);text-decoration:none;border-bottom:1px solid rgba(196,168,240,.3);padding-bottom:.3rem;transition:color .2s,border-color .2s;}
+.emp-card-link:hover{color:var(--blanco);border-color:var(--blanco);}
+.airbnb-icon{width:16px;height:16px;flex-shrink:0;}
+
+/* CONTACTO */
+#contacto{background:var(--gris);padding:9rem 5rem;position:relative;overflow:hidden;}
+#contacto::before{content:'→';position:absolute;right:2rem;bottom:-5rem;font-family:var(--serif);font-size:30rem;font-weight:700;color:transparent;-webkit-text-stroke:1px rgba(155,127,212,.06);pointer-events:none;}
+.contacto-inner{position:relative;z-index:2;max-width:720px;}
+.contacto-titulo{font-family:var(--serif);font-size:clamp(2.5rem,5vw,5rem);font-weight:700;line-height:1.05;letter-spacing:-.02em;margin-bottom:2rem;}
+.contacto-titulo em{font-style:italic;color:var(--lila-claro);font-weight:300;}
+.contacto-txt{font-size:1.2rem;font-style:italic;font-weight:300;color:rgba(240,238,248,.55);line-height:1.75;margin-bottom:3.5rem;max-width:540px;}
+.contacto-links{display:flex;flex-direction:column;}
+.c-link{display:flex;align-items:center;gap:2rem;padding:1.4rem 0;border-bottom:1px solid rgba(155,127,212,.12);text-decoration:none;color:var(--blanco);transition:color .2s,padding-left .25s;font-size:1.1rem;}
+.c-link:hover{color:var(--lila-claro);padding-left:.5rem;}
+.c-label{font-family:var(--mono);font-size:.58rem;letter-spacing:.25em;text-transform:uppercase;color:rgba(240,238,248,.28);min-width:100px;}
+.c-arrow{margin-left:auto;color:var(--lila);opacity:0;transition:opacity .2s,transform .2s;}
+.c-link:hover .c-arrow{opacity:1;transform:translateX(6px);}
+
+/* FOOTER */
+footer{background:var(--negro);border-top:1px solid rgba(155,127,212,.1);padding:2rem 5rem;display:flex;justify-content:space-between;align-items:center;}
+.footer-txt{font-family:var(--mono);font-size:.58rem;letter-spacing:.2em;color:rgba(240,238,248,.2);text-transform:uppercase;}
+.footer-dot{width:6px;height:6px;background:var(--lila);border-radius:50%;box-shadow:0 0 10px var(--lila);}
+
+/* FLOATING */
+#music-btn{position:fixed;bottom:2rem;right:2rem;width:48px;height:48px;border-radius:50%;background:rgba(155,127,212,.15);border:1px solid rgba(196,168,240,.3);color:var(--lila-claro);font-size:1.1rem;cursor:pointer;z-index:500;display:flex;align-items:center;justify-content:center;transition:background .3s,transform .3s,box-shadow .3s;backdrop-filter:blur(8px);}
+#music-hint{position:absolute;right:56px;bottom:4px;background:rgba(46,16,96,.95);color:var(--lila-claro);font-family:var(--mono);font-size:.55rem;letter-spacing:.15em;white-space:nowrap;padding:.35rem .8rem;border-radius:2px;border:1px solid rgba(196,168,240,.2);pointer-events:none;animation:hint-pulse 2s ease-in-out 1.5s 3;opacity:1;transition:opacity .3s;}
+#music-hint.hidden{opacity:0;}
+@keyframes hint-pulse{0%,100%{opacity:1;}50%{opacity:.4;}}
+#music-btn:hover{background:rgba(155,127,212,.3);transform:scale(1.1);box-shadow:0 0 20px rgba(155,127,212,.4);}
+#music-btn.playing{animation:music-pulse 2s ease-in-out infinite;}
+@keyframes music-pulse{0%,100%{box-shadow:0 0 12px rgba(155,127,212,.4);}50%{box-shadow:0 0 24px rgba(155,127,212,.7);}}
+#like-btn{position:fixed;bottom:2rem;left:2rem;display:flex;align-items:center;gap:.5rem;background:rgba(155,127,212,.15);border:1px solid rgba(196,168,240,.3);border-radius:2rem;padding:.5rem 1rem;cursor:pointer;z-index:500;transition:background .3s,transform .2s;backdrop-filter:blur(8px);color:var(--lila-claro);font-family:var(--mono);font-size:.65rem;letter-spacing:.15em;}
+#like-btn:hover{background:rgba(155,127,212,.3);transform:scale(1.05);}
+#like-btn.liked{border-color:rgba(255,120,150,.5);background:rgba(255,100,130,.1);}
+#like-heart{font-size:1.1rem;transition:transform .3s;display:inline-block;}
+#like-btn.liked #like-heart{color:#ff6eb4;}
+#lang-btn{position:fixed;top:5.5rem;right:1.5rem;font-family:var(--mono);font-size:.6rem;letter-spacing:.2em;color:rgba(240,238,248,.5);background:rgba(155,127,212,.1);border:1px solid rgba(196,168,240,.2);padding:.35rem .8rem;cursor:pointer;z-index:500;transition:all .25s;text-decoration:none;display:flex;align-items:center;gap:.4rem;}
+#lang-btn:hover{color:var(--lila-claro);border-color:rgba(196,168,240,.5);background:rgba(155,127,212,.2);}
+
+/* REVEAL */
+.reveal{opacity:1;transform:translateY(0);transition:opacity .85s ease,transform .85s ease;}
+.reveal.ready{opacity:0;transform:translateY(28px);}
+.reveal.visible{opacity:1;transform:translateY(0);}
+
+/* KEYFRAMES */
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px);}to{opacity:1;transform:translateY(0);}}
+@keyframes slideLeft{from{transform:translateX(0);}to{transform:translateX(-50%);}}
+
+/* RESPONSIVE */
+@media(max-width:960px){
+  nav{padding:1rem 2rem;}.nav-links{gap:1.5rem;}
+  .hero-content{padding:0 2rem;}.hero-photo-real{display:none;}
+  #identidad{grid-template-columns:1fr;gap:3rem;padding:6rem 2rem;}
+  #servicios{padding:6rem 2rem;}.servicios-top{flex-direction:column;gap:1.5rem;}
+  .servicios-grid{grid-template-columns:1fr;}
+  .foto-banda{grid-template-columns:1fr;gap:8px;padding:8px;}
+  #trayectoria{padding:6rem 2rem;}
+  #poesia{padding:4rem 2rem 3rem;}.poesia-header{grid-template-columns:1fr;gap:2rem;}
+  .poemas-grid{grid-template-columns:repeat(2,1fr);}.poesia-titulo{white-space:normal;}
+  #sobre-mi{grid-template-columns:1fr;gap:4rem;padding:6rem 2rem;}
+  #emprendimientos{padding:6rem 2rem;}.emp-grid{grid-template-columns:1fr;}
+  #contacto{padding:6rem 2rem;}
+  footer{padding:1.5rem 2rem;flex-direction:column;gap:1rem;}
+  #like-btn{bottom:5rem;}
+}
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<nav id="navbar">
+  <div class="nav-logo">AR · alejandrorivero.com</div>
+  <ul class="nav-links">
+    <li><a href="#identidad">Origen</a></li>
+    <li><a href="#servicios">Servicios</a></li>
+    <li><a href="#trayectoria">Carrera</a></li>
+    <li><a href="#poesia">Escritura</a></li>
+    <li><a href="#sobre-mi">Yo</a></li>
+    <li><a href="#emprendimientos">Emprendimientos</a></li>
+    <li><a href="#contacto">Contacto</a></li>
+  </ul>
+</nav>
+
+<section id="hero">
+  <div class="hero-photo-real"><img src="images/hero_solo.jpg" alt="Alejandro Rivero"></div>
+  <div class="hero-gradient"></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow">La Habana · Santiago · El mundo</div>
+    <h1 class="hero-name"><span class="first">Alejandro</span><span class="last">Rivero</span></h1>
+    <p class="hero-claim" id="hero-claim">Tres culturas, casi tres décadas en tecnología,<br>un solo propósito: acompañarte a ser más<br>de lo que crees posible.</p>
+    <div class="hero-ctas">
+      <a href="#contacto" class="btn-primary" id="btn-cta1">Conversemos</a>
+      <a href="#servicios" class="btn-ghost" id="btn-cta2">Lo que hago</a>
+    </div>
+  </div>
+  <div class="hero-scroll-hint"><span class="scroll-line"></span><span id="scroll-txt">Explorar</span></div>
+</section>
+
+<div class="tag-band"><div class="tag-band-track">
+  <span class="tag-band-item accent">Coach Ontológico</span><span class="tag-band-sep">·</span>
+  <span class="tag-band-item">Arquitecto de Soluciones</span><span class="tag-band-sep">·</span>
+  <span class="tag-band-item accent">AWS Certified</span><span class="tag-band-sep">·</span>
+  <span class="tag-band-item">Tech Lead</span><span class="tag-band-sep">·</span>
+  <span class="tag-band-item accent">Poeta</span><span class="tag-band-sep">·</span>
+  <span class="tag-band-item">SCRUM Master</span><span class="tag-band-sep">·</span>
+  <span class="tag-band-item accent">Cubano-Chileno</span><span class="tag-band-sep">·</span>
+  <span class="tag-band-item">IBM Consulting</span><span class="tag-band-sep">·</span>
+  <span class="tag-band-item accent">Facilitador</span><span class="tag-band-sep">·</span>
+  <span class="tag-band-item">28+ años TI</span><span class="tag-band-sep">·</span>
+  <span class="tag-band-item accent">Coach Ontológico</span><span class="tag-band-sep">·</span>
+  <span class="tag-band-item">Arquitecto de Soluciones</span><span class="tag-band-sep">·</span>
+  <span class="tag-band-item accent">AWS Certified</span><span class="tag-band-sep">·</span>
+  <span class="tag-band-item">Tech Lead</span><span class="tag-band-sep">·</span>
+  <span class="tag-band-item accent">Poeta</span><span class="tag-band-sep">·</span>
+  <span class="tag-band-item">SCRUM Master</span><span class="tag-band-sep">·</span>
+  <span class="tag-band-item accent">Cubano-Chileno</span><span class="tag-band-sep">·</span>
+  <span class="tag-band-item">IBM Consulting</span><span class="tag-band-sep">·</span>
+  <span class="tag-band-item accent">Facilitador</span><span class="tag-band-sep">·</span>
+  <span class="tag-band-item">28+ años TI</span><span class="tag-band-sep">·</span>
+</div></div>
+
+<section id="identidad">
+  <div class="id-texto reveal">
+    <div class="section-eyebrow">Origen</div>
+    <h2 class="id-title">Nací en <em>La Habana.</em><br>Me hice en Chile.<br>Soy de todas partes.</h2>
+    <p class="id-p">Mi historia es una mezcla improbable y poderosa: <strong>África, Cuba y Chile.</strong> Descendiente de esclavos yoruba traídos al Caribe, hijo de una chilena de Nogales y un cubano que luchó junto al Che. Llegué a Santiago en 1994, con 19 años y sin mapa, en pleno Período Especial.</p>
+    <p class="id-p">Lo que encontré aquí fue una vida entera. Tecnología, familia, poesía, coaching. Y la certeza que guía todo lo que hago: <em>las personas siempre son más importantes que los sistemas.</em></p>
+    <p class="id-p">Tengo <strong>21% de ADN nigeriano</strong> —confirmado por examen— y una pasión por la música africana que tiene raíces literales en mi sangre.</p>
+    <div class="raices-grid">
+      <span class="raiz-chip destacado">🇨🇺 Cubano</span>
+      <span class="raiz-chip destacado">🇨🇱 Chileno</span>
+      <span class="raiz-chip">🌍 21% Yoruba</span>
+      <span class="raiz-chip">Poeta</span>
+      <span class="raiz-chip">Coach ICF</span>
+      <span class="raiz-chip">Arquitecto TI</span>
+      <span class="raiz-chip">Padre · Abuelo</span>
+    </div>
+  </div>
+  <div class="id-visual reveal">
+    <div class="foto-marco">
+      <div class="foto-marco-inner"><img src="images/retrato_principal.jpg" alt="Alejandro y Nelly · Matrimonio 2019"></div>
+    </div>
+    <div class="foto-tag"><div class="foto-tag-num">2019</div><div class="foto-tag-label">Matrimonio · Nelly</div></div>
+  </div>
+</section>
+
+<section id="servicios">
+  <div class="servicios-top reveal">
+    <h2 class="servicios-titulo">Lo que <em>ofrezco</em><br>al mundo</h2>
+    <p class="servicios-claim">Donde la tecnología<br>y lo humano<br>se encuentran por fin</p>
+  </div>
+  <div class="servicios-grid">
+    <div class="servicio reveal"><div class="srv-num">01</div><h3 class="srv-title">Consultoría Tecnológica</h3><p class="srv-desc">Arquitectura de soluciones, modernización bancaria y estrategia de TI. Con visión de negocio y foco en lo que realmente importa.</p><div class="srv-tags"><span class="srv-tag">IBM / AWS</span><span class="srv-tag">Banca</span><span class="srv-tag">Arquitectura</span></div></div>
+    <div class="servicio reveal"><div class="srv-num">02</div><h3 class="srv-title">Coaching & Facilitación</h3><p class="srv-desc">Procesos de transformación personal y organizacional. Coach certificado Newfield, miembro ICF. Conversaciones que cambian el rumbo.</p><div class="srv-tags"><span class="srv-tag">ICF</span><span class="srv-tag">Newfield</span><span class="srv-tag">Ontológico</span></div></div>
+    <div class="servicio reveal"><div class="srv-num">03</div><h3 class="srv-title">Workshops & Team Building</h3><p class="srv-desc">Sesiones de alto impacto en comunicación efectiva, liderazgo y Power Skills. El cambio que los equipos necesitan, de forma que inspire.</p><div class="srv-tags"><span class="srv-tag">Power Skills</span><span class="srv-tag">Liderazgo</span><span class="srv-tag">Comunicación</span></div></div>
+    <div class="servicio reveal"><div class="srv-num">04</div><h3 class="srv-title">Tech Lead Estratégico</h3><p class="srv-desc">No solo lidero equipos técnicos — los conecto con el propósito. Puente entre negocio y tecnología. Reconocido por liderazgo y forma de trabajo.</p><div class="srv-tags"><span class="srv-tag">Tech Lead</span><span class="srv-tag">Stakeholders</span><span class="srv-tag">Delivery</span></div></div>
+    <div class="servicio reveal"><div class="srv-num">05</div><h3 class="srv-title">Charlas & Mentoría</h3><p class="srv-desc">Una historia real que inspira. He mentoreado jóvenes, universitarios y profesionales. Desde Fundación Trascender hasta United Way+IBM.</p><div class="srv-tags"><span class="srv-tag">Mentorías</span><span class="srv-tag">United Way</span><span class="srv-tag">Trascender</span></div></div>
+    <div class="servicio reveal"><div class="srv-num">06</div><h3 class="srv-title">Escritura & Narrativa</h3><p class="srv-desc">Poeta que hasta ahora escribía para nadie. Escritor con una novela en proceso. La misma mirada que ve a las personas también las escribe.</p><div class="srv-tags"><span class="srv-tag">Poesía</span><span class="srv-tag">Novela</span><span class="srv-tag">En camino</span></div></div>
+  </div>
+</section>
+
+<div class="foto-banda">
+  <div class="foto-slot"><img src="images/retrato_principal.jpg" alt="Matrimonio 2019"><span class="foto-caption">Matrimonio · 2019</span></div>
+  <div class="foto-slot"><img src="images/workshop_ibm.jpg" alt="Workshop IBM"><span class="foto-caption">IBM · Workshop</span></div>
+  <div class="foto-slot"><img src="images/familia.jpg" alt="Familia"><span class="foto-caption">Las Condes</span></div>
+</div>
+
+<section id="trayectoria">
+  <div class="reveal">
+    <div class="section-eyebrow">Carrera</div>
+    <h2 class="tray-titulo">Casi <em>tres décadas</em><br>dejando huella</h2>
+    <p class="tray-sub">De vender en micros santiaguinas a arquitecto en IBM — el camino importa tanto como el destino.</p>
+  </div>
+  <div class="timeline">
+    <div class="tl-item reveal"><div class="tl-date">2026 — Presente</div><div class="tl-role">Consultor Senior – Liderazgo y Power Skills</div><div class="tl-company">IBM CONSULTING · CHILE</div><p class="tl-desc">Fortalecimiento de habilidades consultivas en perfiles técnicos. Diseño y facilitación de sesiones sobre comunicación efectiva y presencia consultiva.</p></div>
+    <div class="tl-item reveal"><div class="tl-date">2024 — 2025</div><div class="tl-role">Tech Lead — Modernización Bancaria</div><div class="tl-company">SECTOR BANCARIO · CHILE</div><p class="tl-desc">Liderazgo estratégico en iniciativas de modernización bancaria de alta visibilidad. Reconocimiento formal al cierre del programa por liderazgo y comunicación. <em>(Información de cliente reservada)</em></p></div>
+    <div class="tl-item reveal"><div class="tl-date">2022 — 2024</div><div class="tl-role">Arquitecto · SCRUM Master · Consultant</div><div class="tl-company">IBM · SECTOR BANCARIO · INDUSTRIA</div><p class="tl-desc">Diseño de arquitectura objetivo para proyectos de modernización. Facilitación ágil y racionalización de arquitectura empresarial. <em>(Información de clientes reservada)</em></p></div>
+    <div class="tl-item reveal"><div class="tl-date">2017 — 2021</div><div class="tl-role">Subgerente de Operaciones y Servicios TI</div><div class="tl-company">SITRANS / ULTRAMAR · HOLDING</div><p class="tl-desc">Dirección de estrategia TI nacional. Ciberseguridad, migración a nube, SLAs y continuidad operativa. 25 años en el Holding, dejados desde el amor y no desde el temor.</p></div>
+    <div class="tl-item reveal"><div class="tl-date">1997 — 2017</div><div class="tl-role">El camino completo</div><div class="tl-company">SITRANS · CHILE</div><p class="tl-desc">De analista a subgerente. Ingeniería en Informática (UDLA 2005), Diploma en Gestión TI (U. Chile 2017). El "Mulato" que construyó una carrera ladrillo a ladrillo, con acento cubano y corazón chileno.</p></div>
+  </div>
+</section>
+
+<section id="poesia">
+  <div class="poesia-orb poesia-orb-1"></div>
+  <div class="poesia-orb poesia-orb-2"></div>
+  <div class="poesia-header">
+    <h2 class="poesia-titulo reveal">Las palabras que no <em>archivé</em></h2>
+    <p class="poesia-intro reveal">Durante años escribí para nadie. O quizás para todos. Versos que salieron antes de que la razón pudiera detenerlos. Aquí algunos, por primera vez, en voz alta.</p>
+  </div>
+  <div class="poemas-grid">
+    <div class="poema reveal"><div class="poema-titulo">26 · 12 · 2018</div><div class="poema-verso">Si me relajo yo floto,
+si me resisto me hundo;
+
+y en este saber profundo
+es que veo que me falta,
+de lo que no soy consciente;
+
+que solo seré completo,
+si abrazo lo diferente.</div></div>
+    <div class="poema reveal"><div class="poema-titulo">Babel</div><div class="poema-verso">Ya me alejo de "Babel":
+donde entre vidrio y acero
+resaltan las diferencias;
+
+donde todo es clase y estilo
+entre espíritus al filo...
+
+que te quita lo de humano
+y te engulle lo espontáneo.</div></div>
+    <div class="poema reveal"><div class="poema-titulo">Ellas</div><div class="poema-verso">No son mejores, son ellas,
+completas sin entenderlo;
+
+No luchan por sus derechos,
+ya los tienen. ¿Puedes verlo?</div></div>
+    <div class="poema reveal"><div class="poema-titulo">Iguales</div><div class="poema-verso">Igual me parece hermoso,
+el amor con sus 1000 caras;
+
+no hay belleza mayor,
+que un jardín bien variopinto.</div></div>
+  </div>
+</section>
+
+<section id="sobre-mi">
+  <div class="sm-texto reveal">
+    <div class="section-eyebrow">Yo</div>
+    <h2 class="sm-titulo">El Coach que<br><em>también</em> escribe<br>código</h2>
+    <p class="sm-p">Soy <strong>Alejandro Daniel Rivero Briones</strong>. Mi nombre en griego significa "el protector". Pasé años intentando serlo para todos, hasta que aprendí que primero hay que protegerse a uno mismo.</p>
+    <p class="sm-p">Tengo <strong>tres hijos que fueron mis mejores maestros</strong>: Luna (24), Julián (21) y Colomba (12). Y un nieto, <strong>Baltazar</strong>, que llegó a enseñarme que hay dimensiones del amor que no se anticipan.</p>
+    <p class="sm-p">Vivo en Las Condes con <strong>Nelly</strong>, psicóloga, feminista, lectora de Maturana, y la persona que me enseñó que amar bien no siempre significa abrir puertas.</p>
+    <p class="sm-p">Renuncié a 25 años de trabajo cómodo para <strong>moverme desde el amor, no desde el temor.</strong> No me arrepiento.</p>
+  </div>
+  <div class="sm-sidebar reveal">
+    <div class="cred-group">
+      <div class="cred-label">Formación</div>
+      <div class="cred-item">Coach Profesional Certificado <span>Newfield · 2022</span></div>
+      <div class="cred-item">AWS Solutions Architect Associate <span>2025</span></div>
+      <div class="cred-item">Professional Scrum Master I <span>2023</span></div>
+      <div class="cred-item">Ingeniería en Informática <span>UDLA · 2005</span></div>
+      <div class="cred-item">Diploma Gestión TI <span>U. Chile · 2017</span></div>
+    </div>
+    <div class="cred-group">
+      <div class="cred-label">ADN Cultural</div>
+      <div class="dna-row"><div class="dna-meta"><span>Cubano</span><span>raíz</span></div><div class="dna-track"><div class="dna-fill" data-w="0.85"></div></div></div>
+      <div class="dna-row"><div class="dna-meta"><span>Chileno</span><span>alma</span></div><div class="dna-track"><div class="dna-fill" data-w="0.90"></div></div></div>
+      <div class="dna-row"><div class="dna-meta"><span>Nigeriano</span><span>21% · ADN certificado</span></div><div class="dna-track"><div class="dna-fill" data-w="0.21"></div></div></div>
+      <div class="dna-row"><div class="dna-meta"><span>Mapuche / Chile profundo</span><span>tierra</span></div><div class="dna-track"><div class="dna-fill" data-w="0.55"></div></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="emprendimientos">
+  <div class="reveal">
+    <div class="section-eyebrow">Emprendimientos</div>
+    <h2 class="emp-titulo">Más allá de la <em>consultoría</em></h2>
+    <p class="emp-sub">Junto a Nelly, hemos construido algo propio. Dos apartamentos en Ñuñoa donde cada huésped encuentra más que un lugar para dormir.</p>
+  </div>
+  <div class="emp-grid">
+    <div class="emp-card reveal">
+      <div class="emp-card-img"><img src="images/seminario.jpg" alt="Seminario 1499"></div>
+      <div class="emp-card-body">
+        <div class="emp-card-tag">Arriendo Vacacional · Airbnb</div>
+        <h3 class="emp-card-title">Seminario 1499</h3>
+        <div class="emp-card-location">Barrio Italia · Ñuñoa · Santiago</div>
+        <p class="emp-card-desc">Apartamento moderno a pasos del Barrio Italia — una de las zonas más bohemias y vibrantes de Santiago. Ideal para viajeros, parejas y ejecutivos que buscan comodidad con alma de barrio.</p>
+        <a href="https://www.airbnb.com/rooms/1597775422284625864" target="_blank" class="emp-card-link">
+          <img src="images/airbnb_icon.png" class="airbnb-icon" alt="Airbnb">
+          Ver en Airbnb →
+        </a>
+      </div>
+    </div>
+    <div class="emp-card reveal">
+      <div class="emp-card-img"><img src="images/vicuna.jpg" alt="Vicuña Mackenna 1290"></div>
+      <div class="emp-card-body">
+        <div class="emp-card-tag">Arriendo Vacacional · Airbnb</div>
+        <h3 class="emp-card-title">Vicuña Mackenna 1290</h3>
+        <div class="emp-card-location">Cercano al Metro · Ñuñoa · Santiago</div>
+        <p class="emp-card-desc">Apartamento con terraza, WiFi de alta velocidad y acceso directo al metro. Perfecto para quienes quieren explorar Santiago con comodidad y conectividad desde un barrio tranquilo y seguro.</p>
+        <a href="https://www.airbnb.com/rooms/1568112213404452522" target="_blank" class="emp-card-link">
+          <img src="images/airbnb_icon.png" class="airbnb-icon" alt="Airbnb">
+          Ver en Airbnb →
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="contacto">
+  <div class="contacto-inner">
+    <div class="section-eyebrow reveal">Conectemos</div>
+    <h2 class="contacto-titulo reveal">¿Tienes un proyecto,<br><em>una idea?</em></h2>
+    <p class="contacto-txt reveal">Consultoría tecnológica, coaching, workshop para tu equipo o simplemente una conversación que vale la pena tener. Aquí estoy.</p>
+    <div class="contacto-links reveal">
+      <a id="email-link" class="c-link"><span class="c-label">Email</span><span id="email-text"></span><span class="c-arrow">→</span></a>
+      <a href="https://www.linkedin.com/in/alejandroriverobriones/" target="_blank" class="c-link"><span class="c-label">LinkedIn</span>/in/alejandroriverobriones<span class="c-arrow">→</span></a>
+      <a href="https://wa.me/56992433876" target="_blank" class="c-link"><span class="c-label">WhatsApp</span>+56 9 9243 3876<span class="c-arrow">→</span></a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-txt">© 2025 Alejandro Rivero Briones · La Habana · Santiago</div>
+  <div class="footer-dot"></div>
+  <div class="footer-txt">Personas, tecnología y propósito · Hecho con intención</div>
+</footer>
+
+<audio id="bg-music" src="audio/music.mp3" loop preload="auto"></audio>
+<button id="music-btn" title="Música">🎵<span id="music-hint">Activar música</span></button>
+<button id="like-btn" title="Me gusta"><span id="like-heart">♡</span><span id="like-count">0</span></button>
+<a id="lang-btn" href="javascript:void(0)" onclick="toggleLang()">🌐 EN</a>
+
+<script>
+// CURSOR
+const cur=document.getElementById('cursor'),ring=document.getElementById('cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+if(cur&&ring){
+  document.body.style.cursor='none';
+  document.addEventListener('mousemove',e=>{
+    mx=e.clientX;my=e.clientY;
+    cur.style.left=mx+'px';cur.style.top=my+'px';
+    cur.style.opacity='1';ring.style.opacity='1';
+  });
+  (function loop(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(loop);})();
+  document.querySelectorAll('a,button,.servicio,.poema,.emp-card').forEach(el=>{
+    el.addEventListener('mouseenter',()=>{cur.style.transform='translate(-50%,-50%) scale(2.5)';ring.style.width='64px';ring.style.height='64px';});
+    el.addEventListener('mouseleave',()=>{cur.style.transform='translate(-50%,-50%) scale(1)';ring.style.width='40px';ring.style.height='40px';});
+  });
+  window.addEventListener('error',()=>{document.body.style.cursor='auto';});
+}
+
+// NAV
+window.addEventListener('scroll',()=>{document.getElementById('navbar').classList.toggle('scrolled',window.scrollY>60);});
+
+// REVEAL
+const reveals=document.querySelectorAll('.reveal');
+reveals.forEach(el=>el.classList.add('ready'));
+const ro=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.remove('ready');e.target.classList.add('visible');ro.unobserve(e.target);}});
+},{threshold:.08});
+reveals.forEach(el=>ro.observe(el));
+
+// DNA BARS
+document.querySelectorAll('.dna-fill').forEach(el=>{
+  const w=parseFloat(el.dataset.w);
+  el.style.transition='transform 1.4s cubic-bezier(.16,1,.3,1)';
+  el.style.transform='scaleX(0)';
+  new IntersectionObserver(entries=>{
+    entries.forEach(e=>{if(e.isIntersecting)e.target.style.transform=`scaleX(${w})`;});
+  },{threshold:.5}).observe(el);
+});
+
+// EMAIL — built via JS to avoid Cloudflare obfuscation
+(function(){
+  var u='contacto';var d='alejandrorivero.com';
+  var el=document.getElementById('email-text');
+  var link=document.getElementById('email-link');
+  if(el&&link){
+    el.textContent=u+'@'+d;
+    link.href='mailto:'+u+'@'+d;
+  }
+})();
+
+// MUSIC — plays automatically on first user interaction anywhere on page
+const music=document.getElementById('bg-music');
+const musicBtn=document.getElementById('music-btn');
+let playing=false;
+music.volume=.35;
+
+function playMusic(){
+  music.play().then(()=>{
+    playing=true;
+    musicBtn.textContent='🔊';
+    musicBtn.classList.add('playing');
+  }).catch(()=>{});
+}
+
+function stopMusic(){
+  music.pause();
+  playing=false;
+  musicBtn.textContent='🎵';
+  musicBtn.classList.remove('playing');
+}
+
+// Toggle on button click
+musicBtn.addEventListener('click',()=>{ playing ? stopMusic() : playMusic(); });
+
+// Auto-start on first interaction anywhere — Chrome requires a real user gesture
+document.addEventListener('click', function startOnce(){
+  if(!playing) playMusic();
+  document.removeEventListener('click', startOnce);
+});
+document.addEventListener('keydown', function startOnce(){
+  if(!playing) playMusic();
+  document.removeEventListener('keydown', startOnce);
+});
+document.addEventListener('touchstart', function startOnce(){
+  if(!playing) playMusic();
+  document.removeEventListener('touchstart', startOnce);
+});
+
+// LIKE
+const likeBtn=document.getElementById('like-btn');
+const likeHeart=document.getElementById('like-heart');
+const likeCount=document.getElementById('like-count');
+let liked=localStorage.getItem('ar-liked')==='true';
+let count=parseInt(localStorage.getItem('ar-like-count')||'0');
+function updateLike(){likeCount.textContent=count;likeHeart.textContent=liked?'♥':'♡';liked?likeBtn.classList.add('liked'):likeBtn.classList.remove('liked');}
+updateLike();
+likeBtn.addEventListener('click',()=>{
+  liked=!liked;count=liked?count+1:Math.max(0,count-1);
+  localStorage.setItem('ar-liked',liked);localStorage.setItem('ar-like-count',count);
+  updateLike();
+  if(liked){likeHeart.style.transform='scale(1.6)';setTimeout(()=>likeHeart.style.transform='scale(1)',300);}
+});
+
+// LANG
+let isEN=false;
+const navMap={'Origen':'About','Servicios':'Services','Carrera':'Career','Escritura':'Writing','Yo':'Me','Emprendimientos':'Ventures','Contacto':'Contact'};
+function toggleLang(){
+  isEN=!isEN;
+  document.getElementById('lang-btn').innerHTML=isEN?'🌐 ES':'🌐 EN';
+  document.querySelectorAll('.nav-links a').forEach(a=>{
+    const t=a.textContent.trim();
+    if(isEN&&navMap[t])a.textContent=navMap[t];
+    else if(!isEN){const k=Object.keys(navMap).find(k=>navMap[k]===t);if(k)a.textContent=k;}
+  });
+  const claim=document.getElementById('hero-claim');
+  const cta1=document.getElementById('btn-cta1');
+  const cta2=document.getElementById('btn-cta2');
+  const scroll=document.getElementById('scroll-txt');
+  if(isEN){
+    claim.innerHTML="Three cultures, nearly three decades in tech,<br>one mission: to help you become more<br>than you think possible.";
+    cta1.textContent="Let's talk";cta2.textContent="What I do";scroll.textContent="Explore";
+  }else{
+        claim.innerHTML="Tres culturas, casi tres décadas en tecnología,<br>un solo propósito: acompañarte a ser más<br>de lo que crees posible.";
+    cta1.textContent="Conversemos";cta2.textContent="Lo que hago";scroll.textContent="Explorar";
+  }
+}
+</script>
+</body>
+</html>
